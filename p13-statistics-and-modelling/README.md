@@ -10,7 +10,7 @@ Note:
 1. The concepts in this repostory are documented after referring to various sources from the internet whom I may not quote at all. 
 2. The source code of the programs are mostly self-developed if not stright up inspired from the online resources that are publically available. 
 3. In either of the scenarios #1 and #2 in the above "Note", I may or may not quote the original source / author neither do I claim complete ownership of the concept or the source code. However, with respect to the conclusions drawn out of the analysis or execution of the source, it will have arisen out of my intellectual effort to which I do not claim any responsiblity nor ownership if any person downloads the code or refers to it, creates own programs, executes it resulting in any kind of damages.
-4. Refer to the docs directory for more technical and conceptual details. 
+4. See https://github.com/kashyap-r/kr-tech-docs/tree/main/projects/financial-statistics-lab for more technical and conceptual details. 
 
 ## ⚖️ License, Disclaimers & Liability
 

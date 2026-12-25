@@ -1,25 +1,47 @@
-## What is this repository all about ? 
+# PayFlow
 
-1. Identifies the different tests in Statistics
-2. When are they used i.e. use-cases 
-3. We look into tests specifically used in the Financial Services Industry
-    - More specifically in the Welath Management and Brokerag Services business function
-4. Then, we look at how these tests are used? What conclusions can we draw of the rßesults of each of the tests. 
+A service that loads payment data from several payment providers into PostgreSQL, then checks that what was *expected* to be paid matches what *was* paid.
 
-Note: 
-1. The concepts in this repository are documented after referring to various sources from the internet whom I may not quote at all. 
-2. The source code of the programs are mostly self-developed if not stright up inspired from the online resources that are publically available. 
-3. In either of the scenarios #1 and #2 in the above "Note", I may or may not quote the original source / author neither do I claim complete ownership of the concept or the source code. However, with respect to the conclusions drawn out of the analysis or execution of the source, it will have arisen out of my intellectual effort to which I do not claim any responsiblity nor ownership if any person downloads the code or refers to it, creates own programs, executes it resulting in any kind of damages.
-4. Refer to the docs directory for more technical and conceptual details. 
+**Status:** in design. The problem statement is drafted; there is no code yet.
 
-## ⚖️ License, Disclaimers & Liability
+![PayFlow planned architecture](https://raw.githubusercontent.com/kashyap-r/kr-tech-docs/main/diagrams/payflow.png)
 
-This repository is public and legally protected under the terms of the **MIT License**. 
+## The problem
 
-### 1. Warranty & Liability Disclaimer
-THE SOFTWARE IS PROVIDED **"AS IS"**, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*OrbitPay* is a fictional company that routes card payments through three payment service providers (PSPs). Its data arrives in two forms that often disagree:
 
-### 2. Third-Party Code Acknowledgement
-While the core architecture and logic of this project are my original work, this repository may leverage open-source packages, standard design patterns, or framework boilerplates. I do not claim proprietary ownership over any included third-party libraries, asset files, or standard tutorial setups. All credit belongs to their respective original authors.
+- **Payment events** come through webhooks. They can repeat, arrive out of order, or turn up days or months late.
+- **Settlement files** arrive daily. Each provider uses its own format and can change it without warning.
 
-For full license terms, please see the accompanying [LICENSE](LICENSE) file in the root directory.
+Finance has to compare the two by hand, so mistakes are found late or not at all.
+
+## What it will do
+
+- Store every event once, even when it is delivered several times
+- Reach the correct payment status whatever order events arrive in
+- Catch schema changes before bad data reaches the main tables
+- Mark every payment as matched, mismatched (with a reason) or unmatched
+- Check data quality automatically and send alerts
+
+## Targets
+
+| Measure | Target |
+|---|---|
+| Duplicate events stored | 0 |
+| Records accounted for (loaded or quarantined) | 100% |
+| Time until an event can be queried (95th percentile) | under 60 seconds |
+| Payments matched automatically | at least 98% |
+
+## Build plan
+
+1. **AWS:** RDS PostgreSQL, S3, SQS or Kinesis, Lambda or ECS, Step Functions, CloudFormation, CloudWatch
+2. **Open source:** Docker Compose, Kafka and Debezium, Airflow, Terraform, Prometheus and Grafana
+
+Both phases share the same Python business logic. All data is synthetic, and no card numbers are stored.
+
+## Docs
+
+- [Problem statement](https://github.com/kashyap-r/kr-tech-docs/blob/main/projects/payflow/01-problem-statement.md)
+- Next: requirements, functional design, technical design, test cases
+
+Released under the [MIT License](LICENSE).
